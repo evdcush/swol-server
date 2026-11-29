@@ -15,6 +15,10 @@ name: litellm
 #     swol-doge-embed: text embedding model (generally 768-dim)
 #     whisper-1:       whisper.cpp v3-large-turbo
 #     muse-local:      task-specialized swol-doge
+#
+# NVIDIA NIM free-endpoint chat models: catalog checked 2026-11-24.
+#   Metadata comes from each build.nvidia.com model card. Fields a card leaves
+#   undocumented are omitted, not guessed.
 
 networks:
   ai-backend:
@@ -87,29 +91,6 @@ configs:
             supports_response_schema: true
             supports_reasoning: true
 
-        - model_name: swol-doge-fast
-          litellm_params:
-            model: openai/swol-doge
-            api_base: http://llama-cpp:8080/v1
-            api_key: ${LLAMA_CPP_API_KEY:-ayyylmao}
-            timeout: 600
-            temperature: 0.7
-            extra_body:
-              top_k: 20
-              min_p: 0.0
-              presence_penalty: 1.5
-              repeat_penalty: 1.0
-              reasoning_effort: none
-              chat_template_kwargs:
-                enable_thinking: false
-          model_info:
-            mode: chat
-            supports_system_messages: true
-            supports_function_calling: true
-            supports_tool_choice: true
-            supports_parallel_function_calling: false
-            supports_response_schema: true
-            supports_reasoning: false
 
         - model_name: swol-doge-embed
           litellm_params:
@@ -172,52 +153,13 @@ configs:
         #=========================  EXTERNAL MODELS  =========================#
 
         #----------------------------  NVIDIA NIM  ---------------------------#
-        - model_name: nim-glm-5.3
-          litellm_params:
-            model: nvidia_nim/z-ai/glm-5.3
-            api_key: os.environ/NVIDIA_NIM_API_KEY
-            max_parallel_requests: 1
-          model_info:
-            mode: chat
-            max_input_tokens: 1048576
-            supports_vision: false
-            supports_reasoning: true
-            supports_function_calling: true
-            reasoning_effort_levels:
-              - low
-              - high
-              - max
-            metadata:
-              parameters_total: 753B
-              parameters_active: ~40B
-              input_modalities: [text]
-              thinking_disableable: false
-              reasoning_default: max
+        # Free Endpoint chat models only. Removed since the last revision:
+        #   z-ai/glm-5.3 (catalog marks it deprecated), nemotron-3-super-120b-a12b
+        #   (no longer on the free list).
 
-        - model_name: nim-glm-5.3-flash
-          litellm_params:
-            model: nvidia_nim/z-ai/glm-5.3-flash
-            api_key: os.environ/NVIDIA_NIM_API_KEY
-            max_parallel_requests: 1
-          model_info:
-            mode: chat
-            max_input_tokens: 1048576
-            supports_vision: true
-            supports_reasoning: true
-            supports_function_calling: true
-            reasoning_effort_levels:
-              - low
-              - high
-              - max
-            metadata:
-              parameters_total: 320B
-              parameters_active: 18B
-              input_modalities: [text, image]
-              max_images_per_request: 8
-              thinking_disableable: false
-              reasoning_default: max
-
-        - model_name: nim-kimi-k3
+        #·········································  frontier-scale MoE  ·#
+        # build.nvidia.com/moonshotai/kimi-k3_1-pro
+        - model_name: nim-kimi-k3.1-pro
           litellm_params:
             model: nvidia_nim/moonshotai/kimi-k3.1-pro
             api_key: os.environ/NVIDIA_NIM_API_KEY
@@ -229,18 +171,13 @@ configs:
             supports_reasoning: true
             supports_function_calling: true
             supports_response_schema: true
-            reasoning_effort_levels:
-              - low
-              - high
-              - max
             metadata:
               parameters_total: 2.8T
               parameters_active: 104B
-              input_modalities: [text, image]
-              thinking_disableable: false
-              reasoning_default: max
-              preserve_reasoning_history: true
+              input_modalities: [text, image, video]
+              # Card documents reasoning but no request parameter for it.
 
+        # build.nvidia.com/mistralai/mistral-large-4-1t-a52b
         - model_name: nim-mistral-large-4-1t-a52b
           litellm_params:
             model: nvidia_nim/mistralai/mistral-large-4-1t-a52b
@@ -248,6 +185,8 @@ configs:
             max_parallel_requests: 1
           model_info:
             mode: chat
+            # The card's Specifications say 262,144; its architecture section says the
+            # model supports up to 1M combined. 262,144 is used as the endpoint limit.
             max_input_tokens: 262144
             supports_vision: true
             supports_reasoning: true
@@ -258,13 +197,31 @@ configs:
               - medium
               - high
             metadata:
-              parameters_total: 1050B
-              parameters_active: 52B
+              parameters_total: ~1T
+              parameters_active: 52B          # 49B excluding embeddings/output layers
               input_modalities: [text, image]
-              thinking_disableable: false
               reasoning_default: high
-              preserve_reasoning_history: true
 
+        # build.nvidia.com/stepfun-ai/step-5-preview
+        - model_name: nim-step-5-preview
+          litellm_params:
+            model: nvidia_nim/stepfun-ai/step-5-preview
+            api_key: os.environ/NVIDIA_NIM_API_KEY
+            max_parallel_requests: 1
+          model_info:
+            mode: chat
+            max_input_tokens: 1048576
+            supports_vision: true
+            supports_reasoning: true
+            supports_function_calling: true
+            supports_response_schema: false
+            metadata:
+              parameters_total: 600B
+              parameters_active: 27B
+              input_modalities: [text, image]
+              # Card documents reasoning but no request parameter for it.
+
+        # build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b
         - model_name: nim-nemotron-ultra
           litellm_params:
             model: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b
@@ -276,17 +233,113 @@ configs:
             supports_vision: false
             supports_reasoning: true
             supports_function_calling: true
+            supports_response_schema: false
             metadata:
               parameters_total: 550B
               parameters_active: 55B
               input_modalities: [text]
               thinking_disableable: true
+              # chat_template_kwargs: {enable_thinking: bool, medium_effort: bool}
               reasoning_modes: [off, medium, full]
               reasoning_default: full
 
-        - model_name: nim-nemotron-super
+        # build.nvidia.com/deepseek-ai/deepseek-v4.1-flash
+        - model_name: nim-deepseek-v4.1-flash
           litellm_params:
-            model: nvidia_nim/nvidia/nemotron-3-super-120b-a12b
+            model: nvidia_nim/deepseek-ai/deepseek-v4.1-flash
+            api_key: os.environ/NVIDIA_NIM_API_KEY
+            max_parallel_requests: 1
+          model_info:
+            mode: chat
+            max_input_tokens: 1048576           # combined input + output window
+            supports_vision: true
+            supports_reasoning: true
+            supports_function_calling: true
+            metadata:
+              parameters_total: 552B
+              parameters_active_prefill: 8B
+              parameters_active_decode: 16B
+              input_modalities: [text, image]
+              max_image_tokens: 1024
+              # Numeric reasoning_effort (card's evals use 100). The card names no default.
+              reasoning_effort_range: 1-100
+
+        # build.nvidia.com/minimaxai/minimax-m3.1-flash
+        - model_name: nim-minimax-m3.1-flash
+          litellm_params:
+            model: nvidia_nim/minimaxai/minimax-m3.1-flash
+            api_key: os.environ/NVIDIA_NIM_API_KEY
+            max_parallel_requests: 1
+          model_info:
+            mode: chat
+            # The card's Specifications say 262,144; its Input section says 1M.
+            max_input_tokens: 262144
+            supports_vision: true
+            supports_reasoning: true
+            supports_function_calling: true
+            supports_response_schema: true
+            reasoning_effort_levels:
+              - low
+              - medium
+              - high
+              - xhigh
+              - max
+            metadata:
+              parameters_total: 428B
+              parameters_active: 23B
+              input_modalities: [text, image]
+
+        # build.nvidia.com/z-ai/glm-5-3-flash
+        - model_name: nim-glm-5.3-flash
+          litellm_params:
+            model: nvidia_nim/z-ai/glm-5.3-flash
+            api_key: os.environ/NVIDIA_NIM_API_KEY
+            max_parallel_requests: 1
+          model_info:
+            mode: chat
+            max_input_tokens: 1048576
+            supports_vision: true
+            supports_reasoning: true
+            supports_function_calling: true
+            supports_response_schema: true
+            reasoning_effort_levels:
+              - low
+              - high
+              - max
+            metadata:
+              parameters_total: 320B
+              parameters_active: 18B
+              input_modalities: [text, image]
+              max_images_per_request: 8
+              reasoning_default: max
+              # Card: pass clear_thinking=true for chat (template default is false).
+
+        #·····················································  mid-size  ·#
+        # build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b
+        - model_name: nim-nemotron-3.5-super-vl
+          litellm_params:
+            model: nvidia_nim/nvidia/nemotron-3.5-super-vl-120b-a12b
+            api_key: os.environ/NVIDIA_NIM_API_KEY
+            max_parallel_requests: 1
+          model_info:
+            mode: chat
+            max_input_tokens: 1048576           # combined input + output window
+            supports_vision: true
+            supports_reasoning: true
+            supports_function_calling: true     # described as a capability, not as an API param
+            metadata:
+              parameters_total: 120B
+              parameters_active: 12B
+              input_modalities: [text, image, video]   # video as sampled frames
+              thinking_disableable: true
+              # chat_template_kwargs: {enable_thinking: bool}
+              reasoning_modes: [off, on]
+
+        #························································  small  ·#
+        # build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b
+        - model_name: nim-nemotron-3.5-lightning
+          litellm_params:
+            model: nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b
             api_key: os.environ/NVIDIA_NIM_API_KEY
             max_parallel_requests: 1
           model_info:
@@ -295,14 +348,36 @@ configs:
             supports_vision: false
             supports_reasoning: true
             supports_function_calling: true
+            supports_response_schema: true
             metadata:
-              parameters_total: 120B
-              parameters_active: 12B
+              parameters_total: 30B
+              parameters_active: 3B
               input_modalities: [text]
               thinking_disableable: true
-              reasoning_modes: [off, low, full]
-              reasoning_default: full
+              # chat_template_kwargs: {enable_thinking: bool}
+              reasoning_modes: [off, on]
 
+        # build.nvidia.com/meta/muse-glimmer-30b
+        - model_name: nim-muse-glimmer-30b
+          litellm_params:
+            model: nvidia_nim/meta/muse-glimmer-30b
+            api_key: os.environ/NVIDIA_NIM_API_KEY
+            max_parallel_requests: 1
+          model_info:
+            mode: chat
+            max_input_tokens: 131072            # combined input + output window
+            supports_vision: true
+            supports_reasoning: true
+            supports_function_calling: true
+            supports_response_schema: false
+            metadata:
+              parameters_total: ~29.6B          # dense
+              input_modalities: [text, image]
+              max_visual_tokens_per_image: 4096
+              # Card lists low/medium/high/xhigh but names no request parameter.
+              reasoning_levels: [low, medium, high, xhigh]
+
+        # build.nvidia.com/poolside/laguna-xs-2.1
         - model_name: nim-laguna-xs-2.1
           litellm_params:
             model: nvidia_nim/poolside/laguna-xs-2.1
@@ -314,33 +389,13 @@ configs:
             supports_vision: false
             supports_reasoning: true
             supports_function_calling: true
+            supports_response_schema: false
             metadata:
               parameters_total: 33B
               parameters_active: 3B
               input_modalities: [text]
-              thinking_disableable: true
+              thinking_disableable: true        # "optional thinking"; no param named
               reasoning_modes: [off, on]
-
-        - model_name: nim-deepseek-v4.1-flash
-          litellm_params:
-            model: nvidia_nim/deepseek-ai/deepseek-v4.1-flash
-            api_key: os.environ/NVIDIA_NIM_API_KEY
-            max_parallel_requests: 1
-          model_info:
-            mode: chat
-            max_input_tokens: 1048576
-            supports_vision: true
-            supports_reasoning: true
-            supports_function_calling: true
-            supports_response_schema: true
-            metadata:
-              parameters_total: 552B
-              parameters_active_prefill: 8B
-              parameters_active_decode: 16B
-              input_modalities: [text, image]
-              thinking_disableable: false
-              reasoning_effort_range: 1-100
-              reasoning_default: 100
 
       litellm_settings:
         callbacks:
@@ -353,3 +408,5 @@ configs:
           gpt-5.6-sol: muse-local
           gpt-5.6-sol-high: muse-local
           gpt-5.6-luna: muse-local
+          # Old name kept working after the rename to the 3.1 slug.
+          nim-kimi-k3: nim-kimi-k3.1-pro
