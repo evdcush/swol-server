@@ -3,7 +3,7 @@ name: llama-cpp-embed
 networks:
   ai-backend:
     external: true
-  codex-shared:
+  ext-shared:
     external: true
 
 
@@ -22,6 +22,8 @@ services:
       LLAMA_ARG_CTX_SIZE: 8192
       LLAMA_ARG_BATCH: 4096
       LLAMA_ARG_UBATCH: 4096
+      LLAMA_ARG_CACHE_TYPE_K: q8_0
+      LLAMA_ARG_CACHE_TYPE_V: q8_0
 
       #LLAMA_ARG_MODEL: /models/Qwen3-Embedding-0.6B-Q8_0.gguf  # EMBED DIM: 1024
       #LLAMA_ARG_MODEL: /models/jina-embeddings-v5-omni-small-retrieval-Q6_K.gguf  # 1024
@@ -63,14 +65,14 @@ services:
       # which gpu ID to select (when split mode is none and multiple gpu avail)
       # i have dual gpu ('cuda:0', 'cuda:1'), so i set to the second for
       # single-gpu use
-      LLAMA_ARG_MAIN_GPU: 1  # --main-gpu
+      LLAMA_ARG_MAIN_GPU: 0  # --main-gpu
 
       # optional metrics endpoint
       LLAMA_ARG_ENDPOINT_METRICS: 1
 
     volumes:
       # bind directly to usert space GGUF models dir (read-only)
-      - /home/evan/Models/GGUFZ:/models:ro
+      - $HOME/Models/GGUFZ:/models:ro
 
     ipc: host
     ports:
@@ -83,12 +85,13 @@ services:
       resources:
         reservations:
           devices:
+              #device_ids: ['0', '1']
             - driver: nvidia
-              device_ids: ['0', '1']
+              device_ids: ['0']
               capabilities: [gpu]
 
     networks:
       - ai-backend
-      - codex-shared
+      - ext-shared
 
     restart: unless-stopped
