@@ -19,8 +19,8 @@ networks:
 services:
   llama-cpp:
     #container_name: llamacpp
-    #image: ghcr.io/ggml-org/llama.cpp:server-cuda
-    image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12648
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
+    #image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12648
     #image: ghcr.io/ggml-org/llama.cpp:server-cuda-inkling
 
     #image: local/llama.cpp:server-cuda-inkling
@@ -38,19 +38,36 @@ services:
       #LLAMA_ARG_MMPROJ: /models/mmproj-Inkling-2-Mini-BF16.gguf
 
       #LLAMA_ARG_MODEL: /models/Inkling-2-Mini-UD-Q2_K_XL.gguf  # can ctx 262k
-      LLAMA_ARG_MODEL: /models/Inkling-2-Mini-UD-Q3_K_XL.gguf  # ctx lim to 131
-
+      #LLAMA_ARG_MODEL: /models/Inkling-2-Mini-UD-Q3_K_XL.gguf  # ctx lim to 131
       #LLAMA_ARG_SPEC_DRAFT_MODEL: /models/dspark-Inkling-2-Mini-Q8_0.gguf
-      #LLAMA_ARG_SPEC_TYPE: draft-dspark
-      #LLAMA_ARG_SPEC_DRAFT_N_MAX: 3
+
+      LLAMA_ARG_MODEL: /models/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf
+      #LLAMA_ARG_MMPROJ: /models/mmproj-Inkling-2-Mini-BF16.GSQ-RCO.gguf
+      LLAMA_ARG_SPEC_DRAFT_MODEL: /models/dspark-Inkling-2-Mini-Q8_0.GSQ-RCO.gguf
+
+      # NOTE (2026.11.23): DSPARK NOT YET SUPPORTED WITH PUBLISHED LLAMA.CPP IMAGES
+      LLAMA_ARG_SPEC_TYPE: draft-dspark
+      LLAMA_ARG_SPEC_DRAFT_N_MAX: 2
 
       LLAMA_ARG_CACHE_TYPE_K: q4_0
       LLAMA_ARG_CACHE_TYPE_V: q4_0
 
-      #LLAMA_ARG_REASONING_EFFORT: medium
+      # Reduce temporary GPU memory requirements
+      LLAMA_ARG_BATCH: 512
+      LLAMA_ARG_UBATCH: 128
 
-      #LLAMA_ARG_CTX_SIZE: 262144  # Q2
-      LLAMA_ARG_CTX_SIZE: 131072  # Q3
+      #LLAMA_ARG_KV_OFFLOAD: "false"
+
+      #LLAMA_ARG_REASONING_EFFORT: none     # 0.0
+      #LLAMA_ARG_REASONING_EFFORT: minimal  # 0.1
+      #LLAMA_ARG_REASONING_EFFORT: low      # 0.2
+      #LLAMA_ARG_REASONING_EFFORT: medium   # 0.7
+      LLAMA_ARG_REASONING_EFFORT: high     # 0.9  # <----- MODEL DEFAULT
+      #LLAMA_ARG_REASONING_EFFORT: xhigh    # 0.99
+
+
+      LLAMA_ARG_CTX_SIZE: 327680 #262144  # Q2
+      #LLAMA_ARG_CTX_SIZE: 131072  # Q3
 
       LLAMA_ARG_FLASH_ATTN: on
 
@@ -78,8 +95,8 @@ services:
       #     none :  use one gpu only
       #     layer : (DEFAULT) split layers and KV across gpus
       #     row :   split rows across GPus
-      #LLAMA_ARG_SPLIT_MODE: none  # --split-mode
-      LLAMA_ARG_SPLIT_MODE: layer  # --split-mode
+      LLAMA_ARG_SPLIT_MODE: none  # --split-mode
+      #LLAMA_ARG_SPLIT_MODE: layer  # --split-mode
 
       #===  GPU device (by ID) to use when single-gpu (i.e. --split-mode none)
       LLAMA_ARG_MAIN_GPU: 0  # --main-gpu
@@ -105,7 +122,8 @@ services:
       resources:
         reservations:
           devices:
+              #device_ids: ['0', '1']
             - driver: nvidia
-              device_ids: ['0', '1']
+              device_ids: ['1']
               capabilities: [gpu]
 
