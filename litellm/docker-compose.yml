@@ -91,7 +91,6 @@ configs:
             supports_response_schema: true
             supports_reasoning: true
 
-
         - model_name: swol-doge-embed
           litellm_params:
             model: openai/swol-doge
@@ -114,6 +113,38 @@ configs:
             api_key: none
           model_info:
             mode: audio_transcription
+
+        #---------------------------  IMAGE MODELS  --------------------------#
+        # comfyui_provider.py; it hands the GPUs between llama.cpp and ComfyUI.
+        - model_name: minimax-h3-image
+          litellm_params:
+            model: comfyui/minimax-h3-image
+            timeout: 3600
+          model_info:
+            mode: image_generation
+            supported_endpoints:
+              - /v1/images/generations
+              - /v1/images/edits
+
+        - model_name: qwen-image-2.1
+          litellm_params:
+            model: comfyui/qwen-image-2.1
+            timeout: 3600
+          model_info:
+            mode: image_generation
+            supported_endpoints:
+              - /v1/images/generations
+              - /v1/images/edits
+
+        - model_name: qwen-image-2.1-turbo
+          litellm_params:
+            model: comfyui/qwen-image-2.1-turbo
+            timeout: 3600
+          model_info:
+            mode: image_generation
+            supported_endpoints:
+              - /v1/images/generations
+              - /v1/images/edits
 
 
         #--------------------------  SPECIAL MODELS  -------------------------#
@@ -397,9 +428,15 @@ configs:
               thinking_disableable: true        # "optional thinking"; no param named
               reasoning_modes: [off, on]
 
+      #===========================  LiteLLM stuff  ===========================#
       litellm_settings:
+        custom_provider_map:
+          - provider: comfyui
+            custom_handler: comfyui_provider.handler
         callbacks:
           - pdf_text_hook.handler
+          - embed_prefix_hook.handler
+          - comfyui_provider.hook
 
       router_settings:
         num_retries: 0

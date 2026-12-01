@@ -1,0 +1,38 @@
+{
+  "minimax-h3-image": {
+    "generate": {
+      "workflow": "minimax_h3_image_t2i.json", "output": "9",
+      "prompt": ["23:5", "prompt"], "seed": ["23:7", "seed"],
+      "width": ["23:5", "width"], "height": ["23:5", "height"]
+    },
+    "edit": {
+      "workflow": "minimax_h3_image_edit.json", "output": "9",
+      "prompt": ["32", "prompt"], "seed": ["38", "seed"],
+      "images": ["45"]
+    }
+  },
+  "qwen-image-2.1": {
+    "generate": {
+      "workflow": "qwen_image_2.1_t2i.json", "output": "461",
+      "prompt": ["459:452", "prompt"], "seed": ["459:458", "seed"],
+      "width": ["459:456", "width"], "height": ["459:456", "height"]
+    },
+    "edit": {
+      "workflow": "qwen_image_2.1_edit.json", "output": "461",
+      "prompt": ["459:474", "prompt"], "seed": ["459:458", "seed"],
+      "images": ["470", "475"]
+    }
+  },
+  "qwen-image-2.1-turbo": {
+    "generate": {
+      "workflow": "qwen_image_2.1_turbo_t2i.json", "output": "461",
+      "prompt": ["459:452", "prompt"], "seed": ["459:488", "noise_seed"],
+      "width": ["459:456", "width"], "height": ["459:456", "height"]
+    },
+    "edit": {
+      "workflow": "qwen_image_2.1_turbo_edit.json", "output": "461",
+      "prompt": ["459:474", "prompt"], "seed": ["459:504", "noise_seed"],
+      "images": ["470"]
+    }
+  }
+}
