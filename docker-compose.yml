@@ -43,29 +43,26 @@ services:
       --repeat-penalty 1.0
     # -------------------------------------------------------------------------
     environment:
-      # QWEN3.8 QUANTS
-      #=== Q4
-      #LLAMA_ARG_MODEL: /models/Qwen3.8-27B-UD-Q4_K_S.gguf
-      #LLAMA_ARG_SPEC_DRAFT_MODEL: /models/mtp-Qwen3.8-27B-Q4_0.gguf  #dflash-Qwen3.8-27B-Q4_0.gguf
 
-      #=== Q3
-      #LLAMA_ARG_MODEL: /models/Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf
       #LLAMA_ARG_REASONING_EFFORT: low
-      #===  Q6
-      LLAMA_ARG_MODEL: /models/Qwen3.8-27B-UD-Q6_K_M.gguf
-      LLAMA_ARG_SPEC_DRAFT_MODEL: /models/mtp-Qwen3.8-27B-Q4_0.gguf
+      LLAMA_ARG_MODEL: /models/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf
 
-      # Shared Qwen3.8 settings
-      LLAMA_ARG_CHAT_TEMPLATE_FILE: /models/chat-template-Qwen3.8-27B.jinja
+      LLAMA_ARG_CHAT_TEMPLATE_FILE: /models/chat_template.qwen4.jinja
       LLAMA_ARG_SPEC_TYPE: draft-mtp # --spec-type draft-mtp
-      LLAMA_ARG_SPEC_DRAFT_N_MAX: 3         # --spec-draft-n-max 2 (adjust 2–3 if you want)
+      LLAMA_ARG_SPEC_DRAFT_N_MAX: 2         # --spec-draft-n-max 2 (adjust 2–3 if you want)
+      LLAMA_ARG_MMPROJ: /models/mmproj-Qwen4-35B-A3B-BF16.gguf
 
-      #LLAMA_ARG_MMPROJ: /models/mmproj-Qwen3.8-27B-BF16.gguf
+      #LLAMA_ARG_PLE: /models/Qwen4-35B-A3B-UD-IQ4_NL-00002-of-00002.gguf
+      LLAMA_ARG_OVERRIDE_TENSOR: "per_layer_token_embd=CPU"
+      LLAMA_ARG_LOAD_MODE: mmap
+      LLAMA_ARG_LAZY_MODE: on
 
-      #LLAMA_ARG_CACHE_TYPE_K: q8_0
-      #LLAMA_ARG_CACHE_TYPE_V: q8_0
+      LLAMA_ARG_CACHE_TYPE_K: q8_0
+      LLAMA_ARG_CACHE_TYPE_V: q8_0
 
-      LLAMA_ARG_CTX_SIZE: 262144
+      #LLAMA_ARG_CTX_SIZE: 262144
+      LLAMA_ARG_CTX_SIZE: 524288
+      #LLAMA_ARG_CTX_SIZE: 393216
 
       LLAMA_ARG_FLASH_ATTN: on
 
@@ -126,4 +123,5 @@ services:
             - driver: nvidia
               device_ids: ['0', '1']
               capabilities: [gpu]
+
 

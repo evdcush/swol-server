@@ -4,6 +4,17 @@
 # THIS SHIT REALLY NEEDS A COMPLETE REFACTOR!
 it's unbelievably tedious.
 
+#================================================================================================#
+#     ____                   __      _                                                      __   #
+#    / __/  __  __  _____   / /__   (_)   ____    ____ _          ____ _  ____ _   _____   / /_  #
+#   / /_   / / / / / ___/  / //_/  / /   / __ \  / __ `/         / __ `/ / __ `/  / ___/  / __ \ #
+#  / __/  / /_/ / / /__   / ,<    / /   / / / / / /_/ /         / /_/ / / /_/ /  / /     / /_/ / #
+# /_/     \__,_/  \___/  /_/|_|  /_/   /_/ /_/  \__, /          \__, /  \__,_/  /_/     /_.___/  #
+#                                              /____/          /____/                            #
+#                                                                                                #
+#================================================================================================#
+put this mf out of its misery
+
 it needs to autopopulate models from the designated models dir.
 figure out:
 - model
@@ -242,8 +253,9 @@ GEMMA = [
         "/models/gemma-4/gemma-4-31B-it-qat-UD-Q4_K_XL.gguf",
         GEMMA_SAMPLING,
         mmproj="/models/gemma-4/gemma-4-31B-it-MTP_mmproj-BF16.gguf",
-        mtp="/models/gemma-4/mtp-gemma-4-31B-it-Q8_0.gguf",
-        chat_template="/models/gemma-4/chat_template-31B-it.jinja",
+        #mtp="/models/gemma-4/mtp-gemma-4-31B-it-Q8_0.gguf",
+        mtp="/models/gemma-4/mtp-gemma-4-31B-it-qat-Q4_0.gguf",
+        chat_template="/models/gemma-4/chat_template_gemma-4-31B-it.jinja",
         mtp_nmax=2,
     ),
     Model(
@@ -296,7 +308,7 @@ QWEN = [
     Model(
         # DEFAULT
         'q38-27-q4', "3.8 27B Q4_K_S", "qwen",
-        "/models/Qwen3.8-27B-UD-Q4_K_S.gguf",
+        "/models/Qwen3.8-27B-UD-Q4_K_XL.gguf",
         (1.0, 0.95, 20),  # <--- default sampling for 3.80-27
         mmproj='/models/mmproj-Qwen3.8-27B-BF16.gguf',
         mtp="/models/mtp-Qwen3.8-27B-Q4_0.gguf",
@@ -317,16 +329,31 @@ QWEN = [
     ),
     Model(
         # UNCENSOR
-        'q38-27-uncensored', "3.8 27B uncensored IQ4_XS", "qwen",
-        "/models/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-IQ4_XS.gguf",
+        'q38-27-uncensored',
+        "3.8 27B uncensored GSQ-RCO-IQ3_S [default]",
+        "qwen",
+        '/models/Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_S-mtp.gguf',
+        #'/models/Huihui-Qwen3.8-27B-abliterated-UD-IQ3_S.gguf',
         (1.0, 0.95, 20),  # <--- default sampling for 3.80-27
-        mmproj='/models/mmproj-Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-BF16.gguf',
-        mtp="/models/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-FastMTP-32K.gguf",
+        mmproj='/models/mmproj-Huihui-Qwen3.8-27B-abliterated-bf16.gguf',
+        mtp_inline=True,
         chat_template="/models/chat-template-Qwen3.8-27B.jinja",
-        #chat_template='/models/chat-template-qwen3.8-muse.jinja',
-        mtp_nmax=4,
+        mtp_nmax=2,
+    ),
+    Model(
+        # qwen4
+        # TODO:L this fucker needs trhe PLE settings n shit?
+        'Qwen4-35B-A3B',
+        "fucking qwen 4 go",
+        "qwen",
+        '/models/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf',
+        (1.0, 0.95, 20),
+        mmproj='/models/mmproj-Qwen4-35B-A3B-BF16.gguf',
+        mtp_inline=True,
+        mtp_nmax=2,
     ),
 ]
+
 
 
 def die(message: str, code: int = 1) -> None:
@@ -834,10 +861,11 @@ def up(
 
         if family == "default":
             print('DEFAULT:')
-            model = QWEN[0] #GEMMA[0]
+            #model = QWEN[0] #GEMMA[0]
+            model = QWEN[-1]
             print(model)
             #extras = args.extras or "both"
-            extras = 'mtp',
+            extras = 'mtp'
 
         elif family == "gemma":
             model = choose_model(
