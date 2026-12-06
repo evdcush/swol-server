@@ -23,6 +23,8 @@ name: litellm
 networks:
   ai-backend:
     external: true
+  ext-shared:
+    external: true
 
 services:
   litellm:
@@ -41,10 +43,10 @@ services:
     #  test:
     #    - CMD-SHELL
     #    - python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness')"
-    #  interval: 30s
+    #  interval: 90s
     #  timeout: 10s
     #  retries: 3
-    #  start_period: 30s
+    #  start_period: 60s
     healthcheck:
       disable: true
     environment:
