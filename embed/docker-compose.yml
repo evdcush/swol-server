@@ -20,8 +20,8 @@ services:
       LLAMA_ARG_EMBEDDINGS: "true"
       LLAMA_ARG_POOLING: mean
       LLAMA_ARG_CTX_SIZE: 8192
-      LLAMA_ARG_BATCH: 4096
-      LLAMA_ARG_UBATCH: 4096
+      LLAMA_ARG_BATCH: 8192
+      LLAMA_ARG_UBATCH: 8192
       LLAMA_ARG_CACHE_TYPE_K: q8_0
       LLAMA_ARG_CACHE_TYPE_V: q8_0
 
@@ -35,7 +35,9 @@ services:
 
       #LLAMA_ARG_MODEL:  /models/jina-embeddings-v5-omni-nano-retrieval-Q6_K.gguf  # 768
       #LLAMA_ARG_MMPROJ: /models/jina-embeddings-v5-omni-nano-retrieval-vision-mmproj-F16.gguf
-      LLAMA_ARG_MODEL: /models/embeddinggemma-2-BF16.gguf  # 768
+      #LLAMA_ARG_MODEL: /models/embeddinggemma-2-BF16.gguf  # 768
+      LLAMA_ARG_MODEL: /models/embeddinggemma-2-Q8_0.gguf
+
 
       #LLAMA_ARG_CTX_SIZE: 8192
 
